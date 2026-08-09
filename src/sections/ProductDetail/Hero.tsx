@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { cakes } from "../../constants/Home/cakeTypes";
+import { useCart } from "../../context/useCart";
 
 const Hero = () => {
   const params = useParams();
@@ -8,13 +9,30 @@ const Hero = () => {
   const id = params.id ? parseInt(params.id, 10) : null;
 
   const [quantity, setQuantity] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
+  const { addToCart } = useCart();
 
   const product = cakes.find((cake) => cake.id === id);
 
   const handleAddToCart = () => {
     if (product) {
-      alert(`${product.name} x ${quantity} has been added to your cart!`);
+      addToCart(
+        {
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          image: product.image,
+        },
+        quantity
+      );
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 2000);
     }
+  };
+
+  const handleOrderNow = () => {
+    handleAddToCart();
+    navigate("/cart");
   };
 
   const handleBack = () => {
@@ -83,25 +101,32 @@ const Hero = () => {
             </div>
           </div>
 
-          <div className="flex gap-4 items-center justify-end">
-            <button
-              className="bg-gray-700 text-white px-10 py-2 rounded-2xl hover:bg-gray-800"
-              onClick={handleBack}
-            >
-              Back
-            </button>
-            <button
-              className="bg-yellow-500 text-black px-6 py-2 rounded-2xl hover:bg-yellow-600"
-              onClick={() => alert("Order Now clicked!")}
-            >
-              Order Now
-            </button>
-            <button
-              className="bg-yellow-500 text-black px-8 py-2 rounded-2xl hover:bg-yellow-600"
-              onClick={handleAddToCart}
-            >
-              Add Cart
-            </button>
+          <div className="flex flex-col items-end gap-2">
+            <div className="flex gap-4 items-center justify-end">
+              <button
+                className="bg-gray-700 text-white px-10 py-2 rounded-2xl hover:bg-gray-800"
+                onClick={handleBack}
+              >
+                Back
+              </button>
+              <button
+                className="bg-yellow-500 text-black px-6 py-2 rounded-2xl hover:bg-yellow-600"
+                onClick={handleOrderNow}
+              >
+                Order Now
+              </button>
+              <button
+                className="bg-yellow-500 text-black px-8 py-2 rounded-2xl hover:bg-yellow-600"
+                onClick={handleAddToCart}
+              >
+                Add Cart
+              </button>
+            </div>
+            {justAdded && (
+              <p className="text-green-400 font-semibold">
+                Added to cart!
+              </p>
+            )}
           </div>
         </div>
       </div>
