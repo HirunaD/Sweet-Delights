@@ -54,26 +54,26 @@ const Hero = () => {
   }
 
   return (
-    <div className="container mx-auto px-6 py-12 text-white">
-      <div className="flex flex-col md:flex-row items-center md:space-x-8 divide-x-2 divide-yellow-500">
-        <div>
+    <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12 text-white">
+      <div className="flex flex-col md:flex-row items-center gap-6 md:gap-0 md:space-x-8 md:divide-x-2 md:divide-yellow-500">
+        <div className="w-full md:w-1/2">
           <img
             src={product.image}
             alt={product.name}
-            className="w-[800px] h-[400px] object-cover rounded-lg shadow-lg"
+            className="w-full h-64 sm:h-80 md:h-[400px] object-cover rounded-lg shadow-lg"
           />
         </div>
-        <div className="px-6 text-center md:text-left">
-          <h1 className="text-5xl font-bold mb-2">{product.name}</h1>
+        <div className="w-full md:w-1/2 md:pl-8 text-center md:text-left">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-3">{product.name}</h1>
           {/* <p className="text-lg text-gray-300 mb-4">Product Code: {product.code || 'N/A'}</p> */}
-          <p className="text-lg mb-6">
+          <p className="text-base sm:text-lg mb-6">
             Lorem ipsum dolor, sit amet consectetur adipisicing elit.
             Exercitationem quo sint molestiae fuga autem velit suscipit ad,
             rerum, dolor ducimus repellat quis tempora sunt vel voluptatem error
             architecto, dolores cumque!
           </p>
-          <div className="flex justify-between">
-            <div className="flex items-center gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-2">
+            <div className="flex items-center gap-4 mb-2 sm:mb-6">
               <p className="text-lg">Quantity:</p>
               <div className="flex items-center gap-1">
                 <button
@@ -101,29 +101,29 @@ const Hero = () => {
             </div>
           </div>
 
-          <div className="flex flex-col items-end gap-2">
-            <div className="flex gap-4 items-center justify-end">
+          <div className="flex flex-col items-stretch sm:items-end gap-2 mt-6">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center sm:justify-end">
               <button
-                className="bg-gray-700 text-white px-10 py-2 rounded-2xl hover:bg-gray-800"
+                className="bg-gray-700 text-white px-10 py-2 rounded-2xl hover:bg-gray-800 transition-colors"
                 onClick={handleBack}
               >
                 Back
               </button>
               <button
-                className="bg-yellow-500 text-black px-6 py-2 rounded-2xl hover:bg-yellow-600"
+                className="bg-yellow-500 text-black px-6 py-2 rounded-2xl hover:bg-yellow-600 transition-colors"
                 onClick={handleOrderNow}
               >
                 Order Now
               </button>
               <button
-                className="bg-yellow-500 text-black px-8 py-2 rounded-2xl hover:bg-yellow-600"
+                className="bg-yellow-500 text-black px-8 py-2 rounded-2xl hover:bg-yellow-600 transition-colors"
                 onClick={handleAddToCart}
               >
                 Add Cart
               </button>
             </div>
             {justAdded && (
-              <p className="text-green-400 font-semibold">
+              <p className="text-green-400 font-semibold text-center sm:text-right">
                 Added to cart!
               </p>
             )}

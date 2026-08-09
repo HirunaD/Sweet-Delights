@@ -13,8 +13,8 @@ const Hero = () => {
 
   if (items.length === 0) {
     return (
-      <div className="container mx-auto px-6 py-20 text-center text-white">
-        <h1 className="text-4xl font-bold mb-4">Your cart is empty</h1>
+      <div className="container mx-auto px-4 sm:px-6 py-20 text-center text-white">
+        <h1 className="text-3xl sm:text-4xl font-bold mb-4">Your cart is empty</h1>
         <p className="text-lg mb-8">
           Looks like you haven't added any sweet treats yet.
         </p>
@@ -31,8 +31,8 @@ const Hero = () => {
   const total = totalPrice + DELIVERY_FEE;
 
   return (
-    <div className="container mx-auto px-6 py-12 text-white">
-      <h1 className="text-4xl font-bold mb-8 text-center">Your Cart</h1>
+    <div className="container mx-auto px-4 sm:px-6 py-12 text-white">
+      <h1 className="text-3xl sm:text-4xl font-bold mb-8 text-center">Your Cart</h1>
       <div className="flex flex-col lg:flex-row gap-8">
         <div className="flex-1 flex flex-col gap-4">
           {items.map((item) => (

@@ -36,19 +36,19 @@ const Menu = () => {
   };
 
   return (
-    <section className="container mx-auto px-6 my-12">
-      <h2 className="text-4xl font-bold text-center mb-8">Our Menu</h2>
+    <section className="container mx-auto px-4 sm:px-6 my-12">
+      <h2 className="text-3xl sm:text-4xl font-bold text-center mb-8">Our Menu</h2>
 
       {/* Category Buttons */}
-      <div className="flex justify-center mb-6 space-x-4">
+      <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8">
         {categories.map((category) => (
           <button
             key={category}
             onClick={() => handleCategoryChange(category)}
-            className={`px-4 py-2 rounded-full border ${
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 text-sm sm:text-base rounded-full border transition-colors ${
               selectedCategory === category
-                ? "bg-pink-600 text-white"
-                : "bg-white text-pink-600"
+                ? "bg-pink-600 text-white border-pink-600"
+                : "bg-white text-pink-600 hover:bg-pink-50"
             }`}
           >
             {category}
@@ -57,7 +57,7 @@ const Menu = () => {
       </div>
 
       {/* Display Cakes */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 sm:gap-8">
         {filteredCakes.map((cake) => (
           <MenuItem
             key={cake.id}
