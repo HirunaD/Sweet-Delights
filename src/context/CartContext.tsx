@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { parsePrice, STORAGE_KEY } from "../utils/cartHelpers";
+import { STORAGE_KEY, buildCartItemId } from "../utils/cartHelpers";
 import { CartItem } from "../types/cartTypes";
 import { CartContext } from "./cartContextInstance";
 
@@ -13,36 +13,39 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
-  const addToCart = (item: Omit<CartItem, "quantity">, quantity = 1) => {
+  const addToCart = (
+    item: Omit<CartItem, "cartItemId" | "quantity">,
+    quantity = 1
+  ) => {
+    const cartItemId = buildCartItemId(item);
     setItems((prev) => {
-      const existing = prev.find((i) => i.id === item.id);
+      const existing = prev.find((i) => i.cartItemId === cartItemId);
       if (existing) {
         return prev.map((i) =>
-          i.id === item.id ? { ...i, quantity: i.quantity + quantity } : i
+          i.cartItemId === cartItemId
+            ? { ...i, quantity: i.quantity + quantity }
+            : i
         );
       }
-      return [...prev, { ...item, quantity }];
+      return [...prev, { ...item, cartItemId, quantity }];
     });
   };
 
-  const removeFromCart = (id: number) => {
-    setItems((prev) => prev.filter((i) => i.id !== id));
+  const removeFromCart = (cartItemId: string) => {
+    setItems((prev) => prev.filter((i) => i.cartItemId !== cartItemId));
   };
 
-  const updateQuantity = (id: number, quantity: number) => {
+  const updateQuantity = (cartItemId: string, quantity: number) => {
     if (quantity < 1) return;
     setItems((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, quantity } : i))
+      prev.map((i) => (i.cartItemId === cartItemId ? { ...i, quantity } : i))
     );
   };
 
   const clearCart = () => setItems([]);
 
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
-  const totalPrice = items.reduce(
-    (sum, i) => sum + parsePrice(i.price) * i.quantity,
-    0
-  );
+  const totalPrice = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
   return (
     <CartContext.Provider
