@@ -1,14 +1,10 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/useCart";
 import CartRow from "../../components/Cart/CartRow";
 import { DELIVERY_FEE } from "../../constants/Cart/cart.constants";
+import { formatCurrency } from "../../utils/format";
 
 const Hero = () => {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
   const { items, updateQuantity, removeFromCart, totalPrice } = useCart();
 
   if (items.length === 0) {
@@ -20,7 +16,7 @@ const Hero = () => {
         </p>
         <Link
           to="/menu"
-          className="inline-block bg-yellow-500 text-black px-8 py-3 rounded-2xl font-semibold hover:bg-yellow-600"
+          className="inline-block bg-yellow-500 text-black px-8 py-3 rounded-2xl font-semibold hover:bg-yellow-600 transition-colors"
         >
           Browse Menu
         </Link>
@@ -37,32 +33,39 @@ const Hero = () => {
         <div className="flex-1 flex flex-col gap-4">
           {items.map((item) => (
             <CartRow
-              key={item.id}
+              key={item.cartItemId}
               item={item}
-              onIncrease={() => updateQuantity(item.id, item.quantity + 1)}
-              onDecrease={() => updateQuantity(item.id, item.quantity - 1)}
-              onRemove={() => removeFromCart(item.id)}
+              onIncrease={() =>
+                updateQuantity(item.cartItemId, item.quantity + 1)
+              }
+              onDecrease={() =>
+                updateQuantity(item.cartItemId, item.quantity - 1)
+              }
+              onRemove={() => removeFromCart(item.cartItemId)}
             />
           ))}
         </div>
 
-        <div className="w-full lg:w-80 bg-white text-black rounded-lg shadow-lg p-6 h-fit">
+        <div className="w-full lg:w-80 bg-white text-black rounded-lg shadow-lg p-6 h-fit lg:sticky lg:top-28">
           <h2 className="text-2xl font-bold mb-4">Order Summary</h2>
           <div className="flex justify-between mb-2">
             <span>Subtotal</span>
-            <span>${totalPrice.toFixed(2)}</span>
+            <span>{formatCurrency(totalPrice)}</span>
           </div>
           <div className="flex justify-between mb-4">
             <span>Delivery</span>
-            <span>${DELIVERY_FEE.toFixed(2)}</span>
+            <span>{formatCurrency(DELIVERY_FEE)}</span>
           </div>
           <div className="flex justify-between text-xl font-bold border-t pt-4 mb-6">
             <span>Total</span>
-            <span className="text-pink-600">${total.toFixed(2)}</span>
+            <span className="text-pink-600">{formatCurrency(total)}</span>
           </div>
-          <button className="w-full bg-yellow-500 text-black py-3 rounded-2xl font-semibold hover:bg-yellow-600">
+          <Link
+            to="/checkout"
+            className="block text-center w-full bg-yellow-500 text-black py-3 rounded-2xl font-semibold hover:bg-yellow-600 transition-colors"
+          >
             Proceed to Checkout
-          </button>
+          </Link>
           <Link
             to="/menu"
             className="block text-center mt-4 text-pink-600 hover:underline"
