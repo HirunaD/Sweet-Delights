@@ -1,16 +1,20 @@
 export interface CartItem {
-  id: number;
+  cartItemId: string; // unique per product + customization combo
+  id: number; // product id
   name: string;
-  price: string;
+  price: number; // unit price incl. customization, in USD
   image: string;
   quantity: number;
+  size?: string;
+  flavor?: string;
+  message?: string;
 }
 
 export interface CartContextType {
   items: CartItem[];
-  addToCart: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
-  removeFromCart: (id: number) => void;
-  updateQuantity: (id: number, quantity: number) => void;
+  addToCart: (item: Omit<CartItem, "cartItemId" | "quantity">, quantity?: number) => void;
+  removeFromCart: (cartItemId: string) => void;
+  updateQuantity: (cartItemId: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
