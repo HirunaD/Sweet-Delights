@@ -3,13 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/useCart";
 import { useToast } from "../../context/useToast";
 import FormField from "../../components/Common/FormField";
-import { createOrder } from "../../services/orderService";
-import { DeliveryMethod, NewOrder } from "../../types/order";
+import { createOrder, NewOrder } from "../../services/cakeService";
+import { DeliveryMethod } from "../../types/order";
 import {
   DELIVERY_FEE,
   DELIVERY_TIME_SLOTS,
 } from "../../constants/Cart/cart.constants";
-import { formatCurrency } from "../../utils/format";
 import {
   isRequired,
   isValidEmail,
@@ -17,6 +16,13 @@ import {
   isFutureOrToday,
   todayISO,
 } from "../../utils/validation";
+
+const formatLkr = (amount: number): string =>
+  new Intl.NumberFormat("en-LK", {
+    style: "currency",
+    currency: "LKR",
+    maximumFractionDigits: 2,
+  }).format(amount);
 
 interface FormState {
   fullName: string;
@@ -101,6 +107,10 @@ const CheckoutForm = () => {
       next.deliveryDate = "Date cannot be in the past.";
     }
 
+    if (!DELIVERY_TIME_SLOTS.includes(form.deliveryTime)) {
+      next.deliveryTime = "Please choose a valid time slot.";
+    }
+
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -114,36 +124,32 @@ const CheckoutForm = () => {
 
     setSubmitting(true);
     const payload: NewOrder = {
-      items,
-      customer: {
-        fullName: form.fullName,
-        email: form.email,
-        phone: form.phone,
-      },
-      deliveryMethod: method,
-      address:
+      customer_name: form.fullName.trim(),
+      customer_phone: form.phone.trim(),
+      customer_email: form.email.trim(),
+      delivery_type: method,
+      delivery_address:
         method === "delivery"
-          ? {
-              street: form.street,
-              city: form.city,
-              postalCode: form.postalCode,
-              notes: form.notes || undefined,
-            }
-          : undefined,
-      deliveryDate: form.deliveryDate,
-      deliveryTime: form.deliveryTime,
-      subtotal: totalPrice,
-      deliveryFee,
-      total,
+          ? [form.street, form.city, form.postalCode]
+              .map((part) => part.trim())
+              .join(", ")
+          : null,
+      delivery_date: form.deliveryDate,
+      delivery_slot: form.deliveryTime,
+      items: items.map((item) => ({ ...item })),
+      total_amount: total,
+      notes: form.notes.trim() || null,
     };
 
     try {
       const order = await createOrder(payload);
       clearCart();
       showToast("Order placed successfully!", "success");
-      navigate(`/order-confirmation/${order.id}`);
-    } catch {
+      navigate(`/order-confirmation/${order.id}`, { state: { order } });
+    } catch (error) {
+      console.error("Failed to place order:", error);
       showToast("Something went wrong. Please try again.", "error");
+    } finally {
       setSubmitting(false);
     }
   };
@@ -315,22 +321,22 @@ const CheckoutForm = () => {
                   <p className="text-gray-500">Qty: {item.quantity}</p>
                 </div>
                 <p className="font-semibold text-sm">
-                  {formatCurrency(item.price * item.quantity)}
+                  {formatLkr(item.price * item.quantity)}
                 </p>
               </div>
             ))}
           </div>
           <div className="flex justify-between mb-2">
             <span>Subtotal</span>
-            <span>{formatCurrency(totalPrice)}</span>
+            <span>{formatLkr(totalPrice)}</span>
           </div>
           <div className="flex justify-between mb-4">
             <span>{method === "delivery" ? "Delivery" : "Pickup"}</span>
-            <span>{formatCurrency(deliveryFee)}</span>
+            <span>{formatLkr(deliveryFee)}</span>
           </div>
           <div className="flex justify-between text-xl font-bold border-t pt-4 mb-6">
             <span>Total</span>
-            <span className="text-pink-600">{formatCurrency(total)}</span>
+            <span className="text-pink-600">{formatLkr(total)}</span>
           </div>
           <button
             type="submit"
